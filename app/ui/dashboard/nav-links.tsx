@@ -19,7 +19,7 @@ const links = [
     icon: DocumentDuplicateIcon,
   },
   { name: "Customers", href: "/dashboard/customers", icon: UserGroupIcon, prefetch: false },
-  { name: "Blog", href: "/dashboard/blog?wtf=true", icon: UsersIcon },
+  { name: "Blog", href: "/dashboard/blog", icon: UsersIcon },
 ];
 
 export default function NavLinks() {

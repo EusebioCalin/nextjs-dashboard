@@ -138,7 +138,7 @@ export async function fetchFilteredInvoices(
   sort: string,
 ) {
   const offset = (currentPage - 1) * ITEMS_PER_PAGE;
-  console.log('sort', sort);
+  // console.log('sort', sort);
   try {
     const invoices = await sql<InvoicesTable[]>`
       SELECT
@@ -163,7 +163,7 @@ export async function fetchFilteredInvoices(
         CASE WHEN ${sort} = 'desc' THEN invoices.amount END DESC
       LIMIT ${ITEMS_PER_PAGE} OFFSET ${offset}
     `;
-    console.log('Fetched invoices:', invoices);
+    // console.log('Fetched invoices:', invoices);
     return invoices;
   } catch (error) {
     console.error('Database Error:', error);
@@ -276,5 +276,34 @@ export async function fetchFilteredCustomers(query: string) {
   } catch (err) {
     console.error('Database Error:', err);
     throw new Error('Failed to fetch customer table.');
+  }
+}
+
+// Query 1: Aggregate stats for cards
+export const fetchCustomerMetrics = async () => {
+  'use cache';
+  cacheLife('hours');
+  cacheTag('customer-metrics');
+  console.log('Fetching customer metrics...');
+  try {
+    const data = await sql`
+      SELECT
+        COUNT(DISTINCT c.id) AS total_customers,
+        COUNT(i.id) AS total_invoices,
+        SUM(CASE WHEN i.status = 'paid' THEN i.amount ELSE 0 END) AS total_paid,
+        SUM(CASE WHEN i.status = 'pending' THEN i.amount ELSE 0 END) AS total_pending
+      FROM customers c
+      LEFT JOIN invoices i ON c.id = i.customer_id
+    `;
+
+    return {
+      totalCustomers: Number(data[0].total_customers ?? '0'),
+      totalInvoices: Number(data[0].total_invoices ?? '0'),
+      totalPaid: Number(data[0].total_paid ?? '0') / 100,
+      totalPending: Number(data[0].total_pending ?? '0') / 100,
+    };
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to fetch customer metrics.');
   }
 }

@@ -1,4 +1,5 @@
 'use server';
+import bcrypt from 'bcrypt';
 import { z } from 'zod';
 import postgres from 'postgres';
 import { revalidatePath } from 'next/cache';
@@ -28,7 +29,8 @@ export type State = {
     amount?: string[];
     status?: string[];
   };
-  message?: string | null;
+  message?: string;
+  success?: boolean;
 };
 
 export async function createInvoice(prevState: State, formData: FormData) {
@@ -103,18 +105,45 @@ export async function updateInvoice(id: string, prevState: State, formData: Form
   }
 
   revalidatePath('/dashboard/invoices');
-  redirect('/dashboard/invoices');
+
+  return { success: true }
+  // redirect('/dashboard/invoices');
+}
+
+export async function oldDeleteInvoice(id: string) {
+  try {
+    await sql`
+    DELETE FROM invoices WHERE id = ${id}
+    `;
+
+    revalidatePath('/dashboard/invoices');
+
+  } catch (error) {
+    console.error(error);
+  }
 }
 
 export async function deleteInvoice(id: string) {
-  throw new Error('Failed to Delete Invoice');
-
-  await sql`
+  // throw new Error('Failed to Delete Invoice');
+  try {
+    console.log('Attempting to delete invoice with ID:', id);
+    // throw new Error('Simulated error for testing purposes'); // Simulate an error for testing
+    await sql`
     DELETE FROM invoices WHERE id = ${id}
-  `;
+    `;
 
-  revalidatePath('/dashboard/invoices');
-  // redirect('/dashboard/invoices');
+    revalidatePath('/dashboard/invoices');
+    return {
+      message: 'Deleted invoice successfully',
+      success: true,
+    }
+  } catch (error) {
+    console.error(error);
+    return {
+      message: 'Database Error: Failed to Delete Invoice.',
+      success: false,
+    };
+  }
 }
 
 export async function authenticate(
@@ -134,4 +163,100 @@ export async function authenticate(
     }
     throw error;
   }
+}
+
+export type ActionState = {
+  success?: boolean;
+  message?: string;
+  errors?: Record<string, string[]>;
+  fields?: {
+    name?: string;
+    email?: string;
+  }
+};
+
+const SignUpSchema = z
+  .object({
+    name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
+    email: z.string().email({ message: 'Please enter a valid email address.' }),
+    // password: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
+    password: z
+      .string()
+      .min(6, { message: 'Password must be at least 6 characters.' })
+      .regex(/[A-Z]/, { message: 'Must contain at least one uppercase letter.' })
+      .regex(/[a-z]/, { message: 'Must contain at least one lowercase letter.' })
+      .regex(/[0-9]/, { message: 'Must contain at least one number.' })
+      .regex(/[^A-Za-z0-9]/, { message: 'Must contain at least one special character.' }),
+    confirmPassword: z.string().min(6, { message: 'Confirm password is required.' }),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: 'Passwords do not match.',
+    path: ['confirmPassword'],
+  });
+
+export async function signUp(
+  prevState: string | undefined,
+  formData: FormData
+) {
+
+  const rawName = formData.get('name') || ''
+  const rawEmail = formData.get('email') || ''
+  const validatedFields = SignUpSchema.safeParse({
+    name: rawName,
+    email: rawEmail,
+    password: formData.get('password'),
+    confirmPassword: formData.get('confirmPassword'),
+  });
+
+  if (!validatedFields.success) {
+    return {
+      success: false,
+      message: 'Invalid registration details.',
+      errors: validatedFields.error.flatten().fieldErrors,
+      fields: {
+        name: rawName,
+        email: rawEmail,
+      }
+    };
+  }
+
+  const { name, email, password } = validatedFields.data;
+
+  try {
+    const existingUser = await sql`
+      SELECT * FROM users WHERE email = ${email?.toLowerCase()};
+    `;
+
+    if (existingUser.length > 0) {
+      return {
+        success: false,
+        message: 'Email address is already in use.',
+        errors: { email: ['Email address is already in use.'] },
+        fields: {
+          name: rawName,
+          email: rawEmail,
+        }
+      };
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    await sql`
+      INSERT INTO users (name, email, password)
+      VALUES (${name}, ${email?.toLowerCase()}, ${hashedPassword});
+    `;
+
+  } catch (error) {
+    console.error('Error during user registration:', error);
+    return {
+      success: false,
+      message: 'An error occurred during registration. Failed to register user.',
+      fields: {
+        name: rawName,
+        email: rawEmail,
+      }
+    };
+  }
+
+  redirect('/login?registered=true');
 }

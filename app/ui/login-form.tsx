@@ -10,6 +10,7 @@ import { Button } from "./button";
 import { useSearchParams } from "next/navigation";
 import { authenticate } from "../lib/actions";
 import { useActionState } from "react";
+import Link from "next/link";
 
 export default function LoginForm() {
   const searchParams = useSearchParams();
@@ -70,12 +71,20 @@ export default function LoginForm() {
         <Button className="mt-4 w-full" aria-disabled={isPending}>
           Log in <ArrowRightIcon className="ml-auto h-5 w-5 text-gray-50" />
         </Button>
-        <div className="flex h-8 items-end space-x-1">
-          {errorMessage && (
-            <ExclamationCircleIcon className="h-5 w-5 text-red-500" />
-          )}
-          <p className="text-sm text-red-500">{errorMessage}</p>
-        </div>
+        {errorMessage && (
+          <div className="flex h-8 items-end space-x-1 mb-4">
+            {errorMessage && (
+              <ExclamationCircleIcon className="h-5 w-5 text-red-500" />
+            )}
+            <p className="text-sm text-red-500">{errorMessage}</p>
+          </div>
+        )}
+        <Link
+          href="/signup"
+          className="w-full flex h-10 items-center justify-center rounded-lg bg-blue-500 px-4 text-sm font-medium text-white transition-colors hover:bg-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-50"
+        >
+          Sign up <ArrowRightIcon className="ml-auto h-5 w-5 text-gray-50" />
+        </Link>
       </div>
     </form>
   );

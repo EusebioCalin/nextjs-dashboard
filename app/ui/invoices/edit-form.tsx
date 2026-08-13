@@ -7,10 +7,10 @@ import {
   CurrencyDollarIcon,
   UserCircleIcon,
 } from "@heroicons/react/24/outline";
-import Link from "next/link";
 import { Button } from "@/app/ui/button";
 import { updateInvoice, State } from "@/app/lib/actions";
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 
 export default function EditInvoiceForm({
   invoice,
@@ -19,10 +19,20 @@ export default function EditInvoiceForm({
   invoice: InvoiceForm;
   customers: CustomerField[];
 }) {
-  const initialState: State = { message: null, errors: {} };
+  const router = useRouter();
+  const initialState: State = { message: undefined, errors: {} };
   const updateInvoiceWithId = updateInvoice.bind(null, invoice.id);
-  const [state, action] = useActionState(updateInvoiceWithId, initialState);
-  // console.log("isPending", isPending);
+  const [state, action, isPending] = useActionState(
+    updateInvoiceWithId,
+    initialState,
+  );
+
+  // 👈 Automatically close modal / go back on successful edit
+  useEffect(() => {
+    if (state.success) {
+      router.back();
+    }
+  }, [state.success, router]);
   return (
     <form action={action}>
       <div className="rounded-md bg-gray-50 p-4 md:p-6">
@@ -116,13 +126,23 @@ export default function EditInvoiceForm({
         </fieldset>
       </div>
       <div className="mt-6 flex justify-end gap-4">
-        <Link
+        {/* <Link
           href="/dashboard/invoices"
           className="flex h-10 items-center rounded-lg bg-gray-100 px-4 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-200"
         >
           Cancel
-        </Link>
-        <Button type="submit">Edit Invoice</Button>
+        </Link> */}
+        {/* Replace <Link> with this button */}
+        <button
+          type="button"
+          onClick={() => router.back()}
+          className="flex h-10 items-center rounded-lg bg-gray-100 px-4 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-200"
+        >
+          Cancel
+        </button>
+        <Button type="submit" disabled={isPending}>
+          {isPending ? "Editing..." : "Edit Invoice"}
+        </Button>
       </div>
     </form>
   );

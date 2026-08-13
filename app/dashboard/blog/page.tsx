@@ -1,4 +1,4 @@
-import { getPosts } from "@/app/lib/posts";
+import { getAllPosts } from "@/app/lib/blog";
 import Link from "next/dist/client/link";
 import { clsx } from "clsx";
 import { ArrowRightCircleIcon } from "@heroicons/react/24/outline";
@@ -11,7 +11,7 @@ export default async function Page({
   // const pathname = usePathname();
   const filters = (await searchParams).filters;
 
-  const posts = await getPosts();
+  const posts = await getAllPosts();
   console.log("searchParams", filters);
   return (
     <div className="space-y-4">

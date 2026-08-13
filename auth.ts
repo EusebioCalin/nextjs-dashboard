@@ -18,18 +18,19 @@ async function getUser(email: string): Promise<User | undefined> {
   }
 }
 
-export const { auth, signIn, signOut } = NextAuth({
+export const { handlers, signIn, signOut, auth } = NextAuth({
   ...authConfig,
   providers: [
     Credentials({
       async authorize(credentials) {
+        console.log('\x1b[33mAuth.ts Callback Invoked --> authorize\x1b[0m');
         const parsedCredentials = z
           .object({ email: z.string().email(), password: z.string().min(6) })
           .safeParse(credentials);
-        console.log('\n ------- \n ');
-        console.log('Authorize Callback Invoked');
+        // console.log('\n ------- \n ');
+        // console.log('Authorize Callback Invoked');
         console.log('Parsed Credentials:', parsedCredentials);
-        
+
         if (parsedCredentials.success) {
           const { email, password } = parsedCredentials.data;
           const user = await getUser(email);
