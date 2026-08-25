@@ -146,19 +146,38 @@ export async function deleteInvoice(id: string) {
   }
 }
 
+export type AuthenticateActionState = {
+  success?: boolean;
+  message?: string;
+  fields?: {
+    email?: string;
+  }
+};
+
 export async function authenticate(
-  prevState: string | undefined,
+  prevState: AuthenticateActionState | undefined,
   formData: FormData
-) {
+): Promise<AuthenticateActionState> {
+  const rawEmail = (formData.get('email') as string) || ''
   try {
     await signIn('credentials', formData);
+    return { success: true };
   } catch (error) {
     if (error instanceof AuthError) {
+      let message = ''
       switch (error.type) {
         case 'CredentialsSignin':
-          return 'Invalid credentials.';
+          message = 'Invalid credentials.';
+          break;
         default:
-          return 'Something went wrong.';
+          message = 'Something went wrong.';
+      }
+      return {
+        success: false,
+        message,
+        fields: {
+          email: rawEmail,
+        }
       }
     }
     throw error;
@@ -195,12 +214,11 @@ const SignUpSchema = z
   });
 
 export async function signUp(
-  prevState: string | undefined,
+  prevState: ActionState | undefined,
   formData: FormData
 ) {
-
-  const rawName = formData.get('name') || ''
-  const rawEmail = formData.get('email') || ''
+  const rawName = formData.get('name') as string || ''
+  const rawEmail = formData.get('email') as string || ''
   const validatedFields = SignUpSchema.safeParse({
     name: rawName,
     email: rawEmail,

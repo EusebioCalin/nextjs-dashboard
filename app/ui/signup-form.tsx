@@ -14,9 +14,9 @@ import {
 } from "@heroicons/react/24/outline";
 
 export default function SignUpForm() {
-  const [state, formAction] = useActionState<ActionState | null, FormData>(
+  const [state, formAction] = useActionState<ActionState | undefined, FormData>(
     signUp,
-    null,
+    {} as ActionState,
   );
 
   const [password, setPassword] = useState("");

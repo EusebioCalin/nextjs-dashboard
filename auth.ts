@@ -22,14 +22,12 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   ...authConfig,
   providers: [
     Credentials({
-      async authorize(credentials) {
-        console.log('\x1b[33mAuth.ts Callback Invoked --> authorize\x1b[0m');
+      authorize: async (credentials) => {
+        console.log('\x1b[33m[auth.ts - authorize]', credentials, '\x1b[0m');
         const parsedCredentials = z
           .object({ email: z.string().email(), password: z.string().min(6) })
           .safeParse(credentials);
-        // console.log('\n ------- \n ');
-        // console.log('Authorize Callback Invoked');
-        console.log('Parsed Credentials:', parsedCredentials);
+        console.log('\x1b[33m[auth.ts - authorize] Parsed Credentials:', parsedCredentials, '\x1b[0m');
 
         if (parsedCredentials.success) {
           const { email, password } = parsedCredentials.data;
@@ -38,10 +36,11 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
           const passwordsMatch = await bcrypt.compare(password, user.password);
           if (passwordsMatch) {
+            console.log('\x1b[32m[auth.ts - authorize] Valid credentials provided:', credentials, '\x1b[0m');
             return user;
           }
         }
-        console.log('Invalid credentials provided:', credentials);
+        console.log('\x1b[31m[auth.ts - authorize] Invalid credentials provided:', credentials, '\x1b[0m');
         return null;
       },
     }),

@@ -21,12 +21,16 @@ export default async function LoginPage({
             <AcmeLogo />
           </div>
         </div>
-        {registered && (
-          <div className="rounded-md bg-green-50 p-3 text-sm text-green-700">
-            Account created successfully! Please log in with your credentials.
-          </div>
-        )}
-        <Suspense>
+        <Suspense
+          fallback={
+            <div className="text-center text-sm text-gray-500">Loading...</div>
+          }
+        >
+          {registered && (
+            <div className="rounded-md bg-green-50 p-3 text-sm text-green-700">
+              Account created successfully! Please log in with your credentials.
+            </div>
+          )}
           <LoginForm />
         </Suspense>
       </div>
