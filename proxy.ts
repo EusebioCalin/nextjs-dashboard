@@ -11,12 +11,12 @@ const { auth } = NextAuth(authConfig);
 
 export async function proxy(req: NextApiRequest, event: NextApiResponse) {
   const startTime = performance.now();
-  console.log("\x1b[32m[Proxy] Request received:",
-    req.method,
-    '---',
-    req.url,
-    '---',
-    "\x1b[0m");
+  // console.log("\x1b[32m[Proxy] Request received:",
+  //   req.method,
+  //   '---',
+  //   req.url,
+  //   '---',
+  //   "\x1b[0m");
 
   // 1. Let NextAuth execute `callbacks.authorized` in auth.config.ts.
   // `response` will be either:
@@ -35,10 +35,10 @@ export async function proxy(req: NextApiRequest, event: NextApiResponse) {
     response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
     response.headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
     response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
-    console.log("\x1b[32m[Proxy] Response sent:",
-      response.status,
-      response.headers.get('X-Response-Time'),
-      "\x1b[0m");
+    // console.log("\x1b[32m[Proxy] Response sent:",
+    //   response.status,
+    //   response.headers.get('X-Response-Time'),
+    //   "\x1b[0m");
 
     return response;
   }

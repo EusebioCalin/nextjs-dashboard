@@ -1,6 +1,11 @@
-import { PencilIcon, PlusIcon, TrashIcon } from "@heroicons/react/24/outline";
+import {
+  EyeIcon,
+  PencilIcon,
+  PlusIcon,
+  TrashIcon,
+} from "@heroicons/react/24/outline";
+import { oldDeleteInvoice } from "../../lib/actions";
 import Link from "next/link";
-import { oldDeleteInvoice } from "@/app/lib/actions";
 
 export function CreateInvoice() {
   return (
@@ -10,6 +15,17 @@ export function CreateInvoice() {
     >
       <span className="hidden md:block">Create Invoice</span>{" "}
       <PlusIcon className="h-5 md:ml-4" />
+    </Link>
+  );
+}
+
+export function ViewInvoice({ id }: { id: string }) {
+  return (
+    <Link
+      href={`/dashboard/invoices/${id}`}
+      className="rounded-md border p-2 hover:bg-gray-100"
+    >
+      <EyeIcon className="w-5" />
     </Link>
   );
 }

@@ -5,7 +5,7 @@ import { CreateInvoice } from "@/app/ui/invoices/buttons";
 import { lusitana } from "@/app/ui/fonts";
 import { InvoicesTableSkeleton } from "@/app/ui/skeletons";
 import { Suspense } from "react";
-import { fetchFilteredInvoices, fetchInvoicesPages } from "@/app/lib/data";
+import { fetchFilteredInvoices, fetchInvoicesPagesCount } from "@/app/lib/data";
 import { Metadata } from "next";
 import SortProducts from "@/app/ui/invoices/sort-products";
 import { OptimisticInvoicesTable } from "@/app/ui/invoices/optimistic-table";
@@ -22,7 +22,7 @@ export default async function Page(props: {
   const query = searchParams?.query || "";
   const sort = searchParams?.sort || "";
   const currentPage = Number(searchParams?.page) || 1;
-  const totalPages = await fetchInvoicesPages(query);
+  const totalPages = await fetchInvoicesPagesCount(query);
 
   const invoices = await fetchFilteredInvoices(
     query || "",
@@ -41,7 +41,7 @@ export default async function Page(props: {
         <ExportInvoicesButton />
       </div>
       <Suspense
-        key={query + currentPage + sort}
+        // key={query + currentPage + sort}
         fallback={<InvoicesTableSkeleton />}
       >
         <div className="space-y-4 w-full">

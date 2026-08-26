@@ -8,7 +8,6 @@ import {
   Revenue,
 } from './definitions';
 import { formatCurrency } from './utils';
-import { de } from 'zod/v4/locales';
 import { cacheLife, cacheTag } from 'next/cache';
 
 const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
@@ -137,6 +136,9 @@ export async function fetchFilteredInvoices(
   currentPage: number,
   sort: string,
 ) {
+  'use cache'
+  cacheTag('invoices');
+  cacheLife('days')
   const offset = (currentPage - 1) * ITEMS_PER_PAGE;
   // console.log('sort', sort);
   try {
@@ -171,7 +173,7 @@ export async function fetchFilteredInvoices(
   }
 }
 
-export async function fetchInvoicesPages(query: string, delay: boolean = false) {
+export async function fetchInvoicesPagesCount(query: string, delay: boolean = false) {
   'use cache'
   cacheTag('invoices-pages');
   cacheLife({
@@ -179,7 +181,7 @@ export async function fetchInvoicesPages(query: string, delay: boolean = false) 
     revalidate: 7200, // 2 hours
     expire: 86400, // 1 day
   });
-  console.log('Fetching total pages for invoices...');
+  console.log('Fetching total pages for invoices...', query);
   if (delay) {
     const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
     await delay(1000); // Artificial delay for demonstration purposes
@@ -195,7 +197,6 @@ export async function fetchInvoicesPages(query: string, delay: boolean = false) 
       invoices.date::text ILIKE ${`%${query}%`} OR
       invoices.status ILIKE ${`%${query}%`}
   `;
-
     const totalPages = Math.ceil(Number(data[0].count) / ITEMS_PER_PAGE);
     return totalPages;
   } catch (error) {
