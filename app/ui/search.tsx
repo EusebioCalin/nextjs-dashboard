@@ -1,9 +1,9 @@
 "use client";
 
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useTransition } from "react";
+import { useSearchParams } from "next/navigation";
 import { useDebouncedCallback } from "use-debounce";
+import { useInvoicesNavigation } from "./invoices/navigation-context";
 
 const placeholder_string = "Search invoices...";
 
@@ -13,23 +13,13 @@ export default function Search({
   placeholder?: string;
 }) {
   const searchParams = useSearchParams();
-  const pathname = usePathname();
-  const { replace } = useRouter();
-  const [isPending, startTransition] = useTransition();
-  const handleSearch = useDebouncedCallback((term: string) => {
-    console.log(`Searching... ${term}`);
-    const params = new URLSearchParams(searchParams);
-    params.set("page", "1"); // Reset to page 1 on new search
-    params.set("sort", "asc"); // Reset sort on new search
-    if (term) {
-      params.set("query", term);
-    } else {
-      params.delete("query");
-    }
+  const { isPending, updateParams } = useInvoicesNavigation();
 
-    // 2. Wrap router.replace so React hooks into the server fetch duration
-    startTransition(() => {
-      replace(`${pathname}?${params.toString()}`);
+  const handleSearch = useDebouncedCallback((term: string) => {
+    updateParams({
+      query: term || null,
+      page: "1", // Reset to page 1 on search
+      sort: "asc",
     });
   }, 300);
 
@@ -63,9 +53,7 @@ export const SearchBarSkeletion = () => {
       <input
         className="peer block w-full rounded-md border border-gray-200 py-[9px] pl-10 text-sm outline-2 placeholder:text-gray-500"
         placeholder={placeholder_string}
-        // onChange={}
         disabled
-        // defaultValue={searchParams.get("query")?.toString()}
       />
       <MagnifyingGlassIcon className="absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-gray-500 peer-focus:text-gray-900" />
     </div>

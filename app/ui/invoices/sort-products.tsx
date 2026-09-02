@@ -1,18 +1,12 @@
 "use client";
-
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useInvoicesNavigation } from "./navigation-context";
 
 export default function SortProducts() {
-  const searchParams = useSearchParams();
-  const pathname = usePathname();
-  const { replace } = useRouter();
-
+  const { updateParams } = useInvoicesNavigation();
   function updateSorting(sortOrder: string) {
-    const params = new URLSearchParams(searchParams.toString());
-
-    params.set("sort", sortOrder);
-
-    replace(`${pathname}?${params.toString()}`);
+    updateParams({
+      sort: sortOrder,
+    });
   }
 
   return (

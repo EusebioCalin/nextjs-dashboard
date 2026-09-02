@@ -1,32 +1,33 @@
 "use client";
-
 import { ArrowLeftIcon, ArrowRightIcon } from "@heroicons/react/24/outline";
 import clsx from "clsx";
 import Link from "next/link";
 import { generatePagination } from "@/app/lib/utils";
-import { usePathname, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useInvoicesNavigation } from "./navigation-context";
 
 export default function Pagination({ totalPages }: { totalPages: number }) {
-  // export default function Pagination() {
-  const pathname = usePathname();
+  const { updateParams, isPending } = useInvoicesNavigation();
   const searchParams = useSearchParams();
-  const query = searchParams.get("query") || "";
   const currentPage = Number(searchParams.get("page")) || 1;
 
-  const createPageURL = (page: number | string) => {
-    const params = new URLSearchParams(searchParams);
-    params.set("page", page.toString());
-    return `${pathname}?${params.toString()}`;
+  const handlePageChange = (pageNumber: number | string) => {
+    updateParams({ page: pageNumber.toString() });
+    return;
   };
 
   const allPages = generatePagination(currentPage, totalPages);
 
   return (
     <>
-      <div className="inline-flex">
+      <div
+        className={`inline-flex ${
+          isPending ? "pointer-events-none opacity-50" : ""
+        }`}
+      >
         <PaginationArrow
           direction="left"
-          href={createPageURL(currentPage - 1)}
+          onClick={() => handlePageChange(currentPage - 1)}
           isDisabled={currentPage <= 1}
         />
 
@@ -42,7 +43,7 @@ export default function Pagination({ totalPages }: { totalPages: number }) {
             return (
               <PaginationNumber
                 key={`${page}-${index}`}
-                href={createPageURL(page)}
+                onClick={() => handlePageChange(page)}
                 page={page}
                 position={position}
                 isActive={currentPage === page}
@@ -53,7 +54,7 @@ export default function Pagination({ totalPages }: { totalPages: number }) {
 
         <PaginationArrow
           direction="right"
-          href={createPageURL(currentPage + 1)}
+          onClick={() => handlePageChange(currentPage + 1)}
           isDisabled={currentPage >= totalPages}
         />
       </div>
@@ -66,9 +67,11 @@ function PaginationNumber({
   href,
   isActive,
   position,
+  onClick,
 }: {
   page: number | string;
-  href: string;
+  href?: string;
+  onClick: () => void;
   position?: "first" | "last" | "middle" | "single";
   isActive: boolean;
 }) {
@@ -85,8 +88,12 @@ function PaginationNumber({
 
   return isActive || position === "middle" ? (
     <div className={className}>{page}</div>
+  ) : onClick ? (
+    <button className={className} onClick={onClick}>
+      {page}
+    </button>
   ) : (
-    <Link href={href} className={className}>
+    <Link href={href || "#"} className={className}>
       {page}
     </Link>
   );
@@ -96,10 +103,12 @@ function PaginationArrow({
   href,
   direction,
   isDisabled,
+  onClick,
 }: {
-  href: string;
+  href?: string;
   direction: "left" | "right";
   isDisabled?: boolean;
+  onClick?: () => void;
 }) {
   const className = clsx(
     "flex h-10 w-10 items-center justify-center rounded-md border",
@@ -120,8 +129,12 @@ function PaginationArrow({
 
   return isDisabled ? (
     <div className={className}>{icon}</div>
+  ) : onClick ? (
+    <button className={className} onClick={onClick}>
+      {icon}
+    </button>
   ) : (
-    <Link className={className} href={href}>
+    <Link className={className} href={href || "#"}>
       {icon}
     </Link>
   );
