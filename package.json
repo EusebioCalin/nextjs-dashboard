@@ -31,14 +31,5 @@
     "@types/react-dom": "19.0.3",
     "eslint": "^9.20.0",
     "eslint-config-next": "^16.2.12"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "bcrypt",
-      "sharp"
-    ],
-    "overrides": {
-      "eslint": "^9.20.0"
-    }
   }
 }
