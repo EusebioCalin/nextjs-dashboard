@@ -135,12 +135,17 @@ export async function fetchFilteredInvoices(
   query: string,
   currentPage: number,
   sort: string,
+  delay: boolean = false,
 ) {
   'use cache'
   cacheTag('invoices');
   cacheLife('days')
   const offset = (currentPage - 1) * ITEMS_PER_PAGE;
   // console.log('sort', sort);
+  if (delay) {
+    const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+    await delay(1000); // Artificial delay for demonstration purposes
+  }
   try {
     const invoices = await sql<InvoicesTable[]>`
       SELECT
@@ -181,6 +186,31 @@ export async function fetchInvoicesPagesCount(query: string, delay: boolean = fa
     revalidate: 7200, // 2 hours
     expire: 86400, // 1 day
   });
+  console.log('Fetching total pages for invoices...', query);
+  if (delay) {
+    const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+    await delay(1000); // Artificial delay for demonstration purposes
+  }
+  try {
+    const data = await sql`SELECT COUNT(*)
+    FROM invoices
+    JOIN customers ON invoices.customer_id = customers.id
+    WHERE
+      customers.name ILIKE ${`%${query}%`} OR
+      customers.email ILIKE ${`%${query}%`} OR
+      invoices.amount::text ILIKE ${`%${query}%`} OR
+      invoices.date::text ILIKE ${`%${query}%`} OR
+      invoices.status ILIKE ${`%${query}%`}
+  `;
+    const totalPages = Math.ceil(Number(data[0].count) / ITEMS_PER_PAGE);
+    return totalPages;
+  } catch (error) {
+    console.error('Database Error:', error);
+    throw new Error('Failed to fetch total number of invoices.');
+  }
+}
+
+export async function fetchInvoicesPagesNoCache(query: string, delay: boolean = false) {
   console.log('Fetching total pages for invoices...', query);
   if (delay) {
     const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));

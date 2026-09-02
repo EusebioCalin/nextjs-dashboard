@@ -7,9 +7,12 @@ import { generatePagination } from "@/app/lib/utils";
 import { usePathname, useSearchParams } from "next/navigation";
 
 export default function Pagination({ totalPages }: { totalPages: number }) {
+  // export default function Pagination() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const query = searchParams.get("query") || "";
   const currentPage = Number(searchParams.get("page")) || 1;
+
   const createPageURL = (page: number | string) => {
     const params = new URLSearchParams(searchParams);
     params.set("page", page.toString());

@@ -9,15 +9,14 @@ import { formatDateToLocal, formatCurrency } from "@/app/lib/utils";
 import { fetchFilteredInvoices } from "@/app/lib/data";
 
 export default async function InvoicesTable({
-  query,
-  currentPage,
-  sort,
+  searchParams,
 }: {
-  query: string;
-  currentPage: number;
-  sort: string;
+  searchParams: Promise<{ query?: string; page?: string; sort?: string }>;
 }) {
-  const invoices = await fetchFilteredInvoices(query, currentPage, sort);
+  const params = await searchParams;
+  const { query = "", page = 1, sort = "asc" } = params;
+  const currentPage: number = page ? Number(page) : 1;
+  const invoices = await fetchFilteredInvoices(query, currentPage, sort, true);
 
   return (
     <div className="mt-6 flow-root">

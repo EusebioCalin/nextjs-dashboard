@@ -235,3 +235,6 @@ export function CustomersTableSkeleton() {
     <div className="mt-6 animate-pulse rounded-lg bg-gray-100 p-4 h-96 w-full" />
   );
 }
+export function PaginationSkeleton() {
+  return <div className="h-10 w-64 bg-gray-100 animate-pulse rounded-md" />;
+}
